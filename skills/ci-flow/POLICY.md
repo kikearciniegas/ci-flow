@@ -66,7 +66,7 @@ Private-repo minutes are metered against the plan quota (Free 2,000; Pro and Tea
   - **Qualifies only when ALL three hold, checked in the same command as the push:**
     - no file under `.github/workflows/`;
     - no branch protection on the default branch (`gh api repos/<o>/<r>/branches/<default>/protection` returns 404 — or 403 "Upgrade to GitHub Pro", a private repo on the Free plan, where protection cannot exist; any other answer does not qualify);
-    - nothing deploys from it: `gh api repos/<o>/<r>/deployments --jq length` is `0`. Vercel, Netlify and Cloudflare Pages deploy on push without Actions, and they record GitHub deployments.
+    - nothing deploys from it: `gh api repos/<o>/<r>/deployments --jq length` is `0` AND no hosting platform is git-linked to it. Ask the platform, not the repo: Netlify `netlify api getSite` → `.build_settings.provider` / `repo_url`, Vercel the project's `link.repo`, Cloudflare Pages the project's `source`. Any link disqualifies. A git-linked platform deploys on push without Actions and often records no GitHub deployment (Netlify: `deploy_source: api`), so the deployments count alone reads 0 on a repo that ships to production on every push (observation 0243).
   - **Still required:**
     - a fresh worktree off `origin/<default>`, because parallel sessions still share the checkout;
     - the pre-commit gitleaks + PII hook on every commit, which becomes the only gate;
@@ -81,6 +81,8 @@ Private-repo minutes are metered against the plan quota (Free 2,000; Pro and Tea
   4. deploy to production;
   5. run smoke tests on production.
   - Report each step's result separately; a skipped step is reported as skipped.
+  - Where the platform builds no PR previews, a CLI draft deploy of the PR head (`netlify deploy --build`, no `--prod`) is step 1's preview.
+  - A build the platform skipped by an `ignore` rule can be listed as `state: error` ("Canceled build due to no content change"); read its `error_message` before reporting it red.
 - **A failed production smoke test restores the previous deployment automatically**, except after a migration. The run still exits 1. Mechanics: SKILL.md, Deploy.
   - **Migrations (DECIDED, owner, 2026-11-08):** when `<live>..HEAD` touches the migrations directory, or the range is unreadable or the scope job skipped, a failed production verify does NOT restore (the old build may not run against the new schema); it prints `::error::` with the manual steps and exits 1.
   - Manual production dispatches never auto-restore.
