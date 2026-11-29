@@ -486,12 +486,21 @@ const MUTATIONS: [string, Record<string, string | null>, Record<string, unknown>
   ["deploy-live-range", mut(DEP, `sh scripts/deploy-scope.sh "$LIVE" "$SHA"`, "node scripts/scope.mjs HEAD^1..HEAD")],
   ["deploy-cli-locked", mut(DEP, "npm ci --ignore-scripts", "npm ci")],
   ["deploy-sha-meta", mut(DEP, ` --meta "appSha=$SHA"`, "")],
+  ["deploy-sha-meta", mut(DEP, ` --meta "appSha=$SHA"`, ` --message "no sha here"`)],
   ["deploy-preview", mut(DEP, "options: [preview, production]", "options: [production]")],
   ["dependabot-ecosystems", mut(".github/dependabot.yml", /  - package-ecosystem: npm\n[^\n]*\n[^\n]*\n/, "")],
   ["dependabot-actions-grouped", mut(".github/dependabot.yml", /    groups:\n[^\n]*\n[^\n]*\n/, "")],
   ["alert-dismissal-reason", {}, { alerts: [{ number: 7, dependency: { package: { name: "tar" } }, dismissed_comment: "  " }] }],
   ["ci-red-rate", {}, { completed: { workflow_runs: Array.from({ length: 20 }, (_, i) => ({ id: i, event: "push", conclusion: i < 4 ? "failure" : "success" })) } }],
 ];
+
+describe("deploy-sha-meta accepts the wrangler --message form", () => {
+  test("wrangler --message carrying gitSha= passes; Vercel --meta still passes", () => {
+    const w = mut(DEP, ` --meta "appSha=$SHA"`, ` --message "gitSha=$SHA run=1" --tag x`);
+    expect(auditV("base", w).rows.get("deploy-sha-meta")).toBe("pass");
+    expect(auditV("base", {}).rows.get("deploy-sha-meta")).toBe("pass");
+  });
+});
 
 describe("a comment naming a tool is not a call", () => {
   // 0231: runOf() read shell comments, so a comment saying "e2e" made a cheap job a browser job.
