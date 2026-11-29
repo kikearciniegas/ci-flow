@@ -251,7 +251,10 @@ if (defaultBranch === "HEAD") defaultBranch = "main";
 let protection: any, repoJson: any, protRes: GhRes | undefined;
 if (slug) {
   try { repoJson = gh(`repos/${slug}`); defaultBranch = repoJson.default_branch ?? defaultBranch; } catch (e) { ghError = (e as Error).message; }
-  if (repoJson) {
+  // The name is pasted into API paths and printed fix commands: refuse one a shell would read as syntax.
+  const badBranch = !/^[\w.\/-]+$/.test(defaultBranch);
+  if (badBranch) ghError = `default branch name outside [A-Za-z0-9_./-]: ${JSON.stringify(defaultBranch)}`;
+  if (repoJson && !badBranch) {
     const wf = (w?: WF) => `actions/workflows/${w ? base(w.path) : ""}/runs`;
     await prefetch([
       `branches/${defaultBranch}/protection`, "dependabot/alerts?state=dismissed&per_page=100",
@@ -259,8 +262,10 @@ if (slug) {
       ...(DEPLOY ? [`${wf(DEPLOY)}?status=success&per_page=5`] : []),
     ].map((p) => `repos/${slug}/${p}`));
   }
-  protRes = ghGet(`repos/${slug}/branches/${defaultBranch}/protection`);
-  if (protRes.ok) protection = protRes.data; else ghError ||= protRes.msg;
+  if (!badBranch) {
+    protRes = ghGet(`repos/${slug}/branches/${defaultBranch}/protection`);
+    if (protRes.ok) protection = protRes.data; else ghError ||= protRes.msg;
+  }
 }
 const protIsBlocked = protRes?.ok === false && protRes.kind === "blocked";
 
@@ -783,7 +788,9 @@ try {
 } catch (e) { minutes.push(`not measured: ${(e as Error).message}`); }
 
 // ------------------------------------------------------------------ report
-const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
+// Evidence carries repo- and API-derived text: drop control characters (terminal escapes) before printing.
+const clean = (s: string) => s.replace(/\n/g, " ").replace(/[\x00-\x1f\x7f-\x9f]/g, "?");
+const cell = (s: string) => clean(s).replace(/\|/g, "\\|");
 console.log(`ci-flow audit: ${repoPath} @ ${ref}${slug ? ` (${slug})` : ""}`);
 const mark = (s: Status) => (s === "fail" ? "**FAIL**" : s === "blocked" ? "**blocked**" : s);
 for (const [s, title] of [["ci", "CI design"], ["config", "Dependabot"]] as const) {
@@ -799,10 +806,10 @@ const todo = rows.filter((r) => r.fix && r.status !== "n.a.");
 if (todo.length) {
   console.log("\n## Hardening — suggested, NOT applied; read each before running it\n");
   const tag = (s: Status) => (s === "blocked" ? " (plan decision)" : s === "pass" ? " (suggestion)" : "");
-  for (const r of todo) console.log(`- ${r.id}${tag(r.status)}: ${r.fix}`);
+  for (const r of todo) console.log(`- ${r.id}${tag(r.status)}: ${clean(r.fix!)}`);
 }
 if (minutes.length) {
   console.log("\nBilled minutes (latest green runs; each job rounded up to a whole minute):");
-  for (const m of minutes) console.log(`  ${m}`);
+  for (const m of minutes) console.log(`  ${clean(m)}`);
 }
 process.exit(strict && nf ? 1 : 0);

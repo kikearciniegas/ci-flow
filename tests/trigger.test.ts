@@ -55,6 +55,14 @@ describe("fires", () => {
   test("`cd <repo> && git commit` from another cwd names <repo>", () =>
     expect(ctx(fire("Bash", { command: `cd ${repo} && git commit -m x` }, undefined, tmp))).toContain(`audit.ts ${top()}.`));
   test("a multi-line command still fires", () => expect(bash("echo start\ngit commit -m x")).toContain("ci-flow applies"));
+  test("a repo path holding shell syntax is quoted in the audit command", () => {
+    const odd = join(tmp, "a b$(touch pwned)");
+    mkdirSync(odd); spawnSync("git", ["init", "-q", "--template=", odd], { env });
+    const c = ctx(fire("Bash", { command: "git commit -m x" }, undefined, odd));
+    expect(c).toContain("audit.ts ");
+    expect(c).not.toContain(`audit.ts ${odd}`); // control: the raw path would be pasted unquoted
+    expect(c).toContain("a\\ b\\$\\(touch\\ pwned\\)");
+  });
 });
 
 describe("does not fire", () => {
