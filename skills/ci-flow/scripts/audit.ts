@@ -697,7 +697,10 @@ check("deploy-cli-locked", () => {
 });
 check("deploy-sha-meta", () => {
   if (!DEPLOY) return na("no deploy workflow");
-  return /--meta\s+["']?\w+Sha=/.test(DEPLOY.text) ? pass(at(DEPLOY.path, /--meta\s+["']?\w+Sha=/)) : fail(`${DEPLOY.path}: deploy records no <name>Sha meta`);
+  // Vercel: `--meta <name>Sha=`. Wrangler has no meta flag: the sha rides in `--message "...<name>Sha=<sha>..."` (often via a variable).
+  const vercel = /--meta\s+["']?\w+Sha=/;
+  if (vercel.test(DEPLOY.text)) return pass(at(DEPLOY.path, vercel));
+  return /--message\b/.test(DEPLOY.text) && /\b\w+Sha=/.test(DEPLOY.text) ? pass(at(DEPLOY.path, /--message\b/)) : fail(`${DEPLOY.path}: deploy records no <name>Sha meta (--meta <name>Sha=<sha>) or --message "<name>Sha=<sha>"`);
 });
 check("deploy-preview", () => {
   if (!DEPLOY) return na("no deploy workflow");
