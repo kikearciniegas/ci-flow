@@ -845,3 +845,19 @@ describe("solo owner vs required reviews (0234)", () => {
     expect(r.out).not.toContain(FIX);
   });
 });
+
+describe("untrusted text in the report", () => {
+  test("control characters in API-derived evidence are replaced, not printed", () => {
+    const r = auditV("base", {}, { alerts: [{ number: 7, dependency: { package: { name: "tar\x1b]0;pwn\x07" } }, dismissed_comment: "" }] });
+    expect(r.rows.get("alert-dismissal-reason")).toBe("fail");
+    expect(r.out).not.toMatch(/[\x1b\x07]/);
+    expect(r.out).toContain("#7 tar?]0;pwn?");
+  });
+  test("a default branch name holding shell syntax is refused, never pasted into a fix command", () => {
+    const r = auditV("base", {}, { repo: { ...REPO, default_branch: "main;touch${IFS}x" } });
+    expect(r.rows.get("protection-live")).toBe("fail");
+    expect(r.out).toContain("default branch name outside");
+    expect(r.out.split("\n").filter((l) => l.startsWith("- ") && l.includes("touch"))).toEqual([]);
+    expect(r.calls).not.toContain("touch");
+  });
+});

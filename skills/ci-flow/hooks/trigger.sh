@@ -74,6 +74,8 @@ if [ ! -L "$base" ] && [ -O "$base" ] && [ ! -L "$base/$sid" ] && [ -O "$base/$s
   { : > "$base/$sid/$key"; } 2>/dev/null
 fi
 
-msg="ci-flow applies ($what in $root): load the ci-flow skill and follow ~/.claude/skills/ci-flow/POLICY.md. Audit before and after: bun ~/.claude/skills/ci-flow/scripts/audit.ts $root."
+# Quoted: the command is pasted into the agent's context, and a path may hold shell syntax.
+printf -v qroot '%q' "$root"
+msg="ci-flow applies ($what in $root): load the ci-flow skill and follow ~/.claude/skills/ci-flow/POLICY.md. Audit before and after: bun ~/.claude/skills/ci-flow/scripts/audit.ts $qroot."
 jq -n --arg m "$msg" '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $m}}'
 exit 0
