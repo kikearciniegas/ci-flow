@@ -17,8 +17,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,
 .top nav{display:flex;gap:.25rem;flex-wrap:wrap}
 .top nav a{padding:.3rem .65rem;border-radius:999px;color:var(--muted);text-decoration:none;font-size:.9rem}
 .top nav a:hover{background:var(--code);color:var(--fg)}
-.top nav a[aria-current=page]{background:var(--accent);color:#fff}
-.top nav a.absent{opacity:.45;text-decoration:line-through}
+.top nav a[aria-current=page]{background:var(--accent);color:var(--bg)}
+.top nav a.absent{text-decoration:line-through}
 .layout{display:grid;grid-template-columns:15rem minmax(0,48rem);gap:2.5rem;justify-content:center;padding:2rem 1.5rem}
 .toc{position:sticky;top:4.5rem;align-self:start;font-size:.88rem;max-height:calc(100vh - 6rem);overflow:auto}
 .toc p{margin:0 0 .5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:.75rem}
@@ -27,12 +27,11 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,
 .toc a{display:block;padding:.15rem .75rem;color:var(--muted);text-decoration:none}
 .toc a:hover{color:var(--accent)}
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none}}
-.kicker{margin:0;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem}
 h1{font-size:2.1rem;line-height:1.2;margin:.3rem 0 1.5rem}
 h2{font-size:1.45rem;margin:2.5rem 0 .75rem;padding-bottom:.35rem;border-bottom:1px solid var(--line)}
 h3{font-size:1.15rem;margin:1.75rem 0 .5rem}
 h2,h3{position:relative;scroll-margin-top:4.5rem}
-.anchor{position:absolute;left:-1.1em;color:var(--line);text-decoration:none;font-weight:400}
+.anchor{position:absolute;left:-1.1em;color:var(--muted);text-decoration:none;font-weight:400}
 h2:hover .anchor,h3:hover .anchor{color:var(--accent)}
 a{color:var(--accent)}
 code{background:var(--code);padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -42,13 +41,13 @@ table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.95rem;backgro
 th{text-align:left;background:var(--code);font-weight:600}
 th,td{padding:.55rem .75rem;border-bottom:1px solid var(--line);vertical-align:top}
 tbody tr:nth-child(even){background:color-mix(in srgb,var(--code) 45%,transparent)}
-blockquote{margin:1rem 0;padding:.75rem 1rem;border-left:4px solid var(--line);background:var(--card);border-radius:0 8px 8px 0;color:var(--muted)}
+blockquote{margin:1rem 0;padding:.75rem 1rem;border:1px solid var(--line);background:var(--card);border-radius:8px;color:var(--muted)}
 .callout{color:var(--fg)}.callout-title{font-weight:700;margin:0 0 .25rem}
-.callout.note{border-color:var(--note)}.callout.note .callout-title{color:var(--note)}
-.callout.tip{border-color:var(--tip)}.callout.tip .callout-title{color:var(--tip)}
-.callout.important{border-color:var(--important)}.callout.important .callout-title{color:var(--important)}
-.callout.warning{border-color:var(--warning)}.callout.warning .callout-title{color:var(--warning)}
-.callout.caution{border-color:var(--caution)}.callout.caution .callout-title{color:var(--caution)}
+.callout.note{border-color:var(--note);background:color-mix(in srgb,var(--note) 7%,var(--card))}.callout.note .callout-title{color:var(--note)}
+.callout.tip{border-color:var(--tip);background:color-mix(in srgb,var(--tip) 7%,var(--card))}.callout.tip .callout-title{color:var(--tip)}
+.callout.important{border-color:var(--important);background:color-mix(in srgb,var(--important) 7%,var(--card))}.callout.important .callout-title{color:var(--important)}
+.callout.warning{border-color:var(--warning);background:color-mix(in srgb,var(--warning) 7%,var(--card))}.callout.warning .callout-title{color:var(--warning)}
+.callout.caution{border-color:var(--caution);background:color-mix(in srgb,var(--caution) 7%,var(--card))}.callout.caution .callout-title{color:var(--caution)}
 .badge{display:inline-block;padding:.05rem .5rem;border-radius:999px;font-size:.75rem;font-weight:700;letter-spacing:.03em;color:#fff}
 .b-done,.b-decided{background:#15803d}.b-missing,.b-blocked{background:#b91c1c}.b-tbd,.b-open{background:#b45309}.b-in-progress{background:#2457d6}
 .task-list-item{list-style:none;margin-left:-1.3rem}.task-list-item input{margin-right:.5rem}
@@ -63,7 +62,6 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 <div class="layout">
 <aside class="toc"><p>On this page</p><ul><li class="l2"><a href="#output-design-audit-report">Output design (audit report)</a></li><li class="l2"><a href="#voice-of-the-rules">Voice of the rules</a></li><li class="l2"><a href="#accessibility-targets">Accessibility targets</a></li><li class="l2"><a href="#references">References</a></li></ul></aside>
 <main>
-<p class="kicker">Design Brief</p>
 <h1>Design Brief: ci-flow</h1>
 <blockquote class="callout note"><p class="callout-title">ℹ️ Note</p><p>No visual interface. &quot;Design&quot; here is the shape of the text the audit prints and the voice of the rules.</p>
 </blockquote>
