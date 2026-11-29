@@ -99,6 +99,11 @@ repo you are in may call it something else — find it, or add it.
 - Cause: the test asserted only that the result was FAIL.
 - Guard: a negative-control test asserts the failure's reason text as well as its verdict, so a crash or an unrelated FAIL cannot satisfy it.
 
+**30. A multi-ref `git push --delete` deleted nothing.**
+- Symptom: `git push --delete origin a b` failed because `a` had already been auto-deleted on merge, and `b` survived too (lightfast, 2026-11-29).
+- Cause: as observed, one missing ref failed the whole command (not reproduced since; git without `--atomic` is documented as per-ref, so treat the mechanism as OPEN).
+- Guard: delete remote refs one per command, and read each back with `git ls-remote origin refs/heads/<ref>` (empty = gone).
+
 ## Deploy
 
 **16. A `HEAD^1..HEAD` docs-skip kept code off production.**
@@ -126,6 +131,11 @@ repo you are in may call it something else — find it, or add it.
 
 **22. Changing the hosting runtime version: flip the platform setting BEFORE the preview.**
 - Cause: the platform builds remotely from its project setting, so a preview of a pin change built before the flip tests the old runtime. The build log line "Node.js version changed from X to Y" is the evidence it took.
+
+**29. A preview dispatch deployed an old sha after a silent push failure.**
+- Symptom: the push to `preview/<name>` failed without anyone noticing, and `workflow_dispatch target=preview` on that ref then deployed and QA'd the sha the ref already held, not the PR head (lightfast, 2026-11-29).
+- Cause: a dispatch runs whatever the ref points at; nothing ties it to the commit you meant to test.
+- Guard: before dispatching, `git ls-remote origin refs/heads/preview/<name>` must equal the PR head sha; after the run, read the deployed sha from the run (`<name>Sha=` meta) and compare it again.
 
 ## Caches
 
