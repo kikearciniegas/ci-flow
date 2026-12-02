@@ -19,6 +19,8 @@ regexTarget = "match"
 regexes = [
   '''(?i)@users\.noreply\.github\.com$''',
   '''(?i)^noreply@github\.com$''',
+  # The SSH remote form `git@github.com:owner/repo` is a host, not a person (2026-12-01).
+  '''(?i)^git@github\.com$''',
   '''(?i)@(?:[a-z0-9-]+\.)*example\.(?:com|org|net|invalid)$''',
   # A versioned file name, `pkg@1.2.3.patch` / `pkg@1.2.3.tgz`: two or more
   # all-digit labels after the @ are a version, never a mail domain (2026-11-17).
